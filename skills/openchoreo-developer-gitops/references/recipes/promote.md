@@ -93,6 +93,19 @@ spec:
 
 Both produce the same result. The `occ` path is safer (matches generator semantics; less typo surface).
 
+### Restore a whole earlier spec from revision history
+
+OpenChoreo records every spec a binding has had as a numbered revision (`<binding>-r<N>`), with the release, the per-environment overrides, the cause, and how healthy it was. Use it to find what to put back in Git, especially when a rollback must restore overrides as well as the release:
+
+```bash
+occ component revisions <component>-staging -n <ns>                # history: cause, release, health, active, known-good
+occ component revision get <component>-staging <N> -n <ns> -o yaml # spec.bindingSpec = the full spec revision N recorded
+```
+
+Pick the newest known-good revision that isn't active. Copy its `spec.bindingSpec` (the release, every per-environment override and `state`) into the `spec` of `release-bindings/<component>-staging.yaml`, then commit + PR + reconcile. Keep the file's own `spec.revisionHistoryLimit`: revisions don't record it. When the applied spec matches revision N, the controller makes N active again instead of recording a new revision (a `RevisionReactivated` event on the binding). For a Resource binding: `occ resource revisions` / `occ resource revision get`.
+
+> **Don't use `occ component rollback` / `occ releasebinding rollback` here.** They write the binding directly, so they refuse bindings that Flux (or Argo CD) applies, dry runs included: the next sync would restore the spec in Git. The history commands above are read-only and work on any binding. If `occ component revisions` doesn't exist, the CLI or server predates revision history.
+
 ## Soft-undeploy
 
 To remove a component from an environment without deleting the binding (so the release name is preserved for fast re-deploy):
@@ -149,6 +162,7 @@ For sandboxes / dev work, bundling many promotions in one PR is fine — pick pe
 - **`--target-env` must match an Environment that exists.** If the namespace doesn't have a `staging` env, the binding sits at `Ready=False`.
 - **`--use-pipeline` is required with `--all` or when the Project's pipeline ref is ambiguous.** Always set explicitly.
 - **ReleaseBindings are env-specific.** One per env per component. The file name convention is `<component>-<env>.yaml`; overwriting an existing one (e.g. rollback) is normal and intended.
+- **Rollback history is limited.** By default each binding keeps its 10 newest old revisions. Set `spec.revisionHistoryLimit` on a binding file to keep more or fewer (0 keeps none); changing it records no revision. The Environment's `spec.componentRevisionHistoryLimit` (PE-owned) sets the default for its bindings.
 - **Cross-env config drift.** Two different `componentTypeEnvironmentConfigs` per env is by design. If both envs should look the same except for env-specific endpoints, share the configs via the ComponentType defaults rather than duplicating in every binding.
 
 ## Related

@@ -117,6 +117,7 @@ App-side cause → developer fix. Plane-side cause → escalate to PE.
 - **Rendered resource names ≠ component name.** `get_resource_events` matches `(group, version, kind, name)` exactly — passing the component name fails. Always `get_resource_tree` first.
 - **`get_resource_logs` is current-container only.** Previous-container logs (after a restart) aren't retrievable — escalate to PE for `kubectl logs --previous`.
 - **Promotion preserves the failure.** A broken release in dev stays broken in staging. Roll back first.
+- **Find the last deploy that worked.** `list_release_binding_revisions` with `binding_name` shows each past spec of the binding with its `health` and `knownGood`, so you can see which change broke it and which revision to roll back to (`recipes/deploy-and-promote.md`).
 - **Components with release lines have one binding per line per environment** (v1.4+). Pick the line's binding (`get_release_line` → `environments[].releaseBinding`, or `releaseLine` in `list_release_bindings` output) before `get_resource_tree`. The main line's binding is the one without `releaseLine`.
 
 ## Out of scope

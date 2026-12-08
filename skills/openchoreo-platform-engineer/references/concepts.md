@@ -138,6 +138,8 @@ View available traits: `list_traits` (`scope: "cluster"` for platform-wide Clust
 
 A deployment target (dev, staging, prod). Maps to a DataPlane (Kubernetes cluster). View with `list_environments`. Create / update via `create_environment` / `update_environment` (note: `data_plane_ref` is immutable after creation).
 
+`spec.componentRevisionHistoryLimit` sets how many old revisions each ReleaseBinding and ResourceReleaseBinding in the environment keeps for rollback (see *ReleaseBinding* below). The MCP environment tools don't take it; set it with `kubectl patch environment <name> -n <ns> --type merge -p '{"spec":{"componentRevisionHistoryLimit":20}}'` or in Git.
+
 ### DeploymentPipeline
 
 Defines promotion paths between environments. A pipeline might be: development → staging → production.
@@ -179,6 +181,14 @@ Binds a ComponentRelease to an Environment. This is what triggers actual deploym
 - `traitEnvironmentConfigs`: Per-environment trait values keyed by trait `instanceName` (renamed from `traitOverrides` in v1.0.0).
 - `workloadOverrides`: Extra env vars, files for specific environments
 - `state`: `Active` (running) or `Undeploy` (removed)
+
+**Revision history.** Each distinct spec of a binding is recorded as an immutable, numbered `ReleaseBindingRevision` (`ResourceReleaseBindingRevision` for Resources), owned by the binding and deleted with it. Developers roll a binding back to one of them, which restores both its release and its overrides. The controller also records each revision's health and marks it known-good once it has stayed Healthy for `controllerManager.manager.revisionKnownGoodWindow` (default `60s`). How many old revisions are kept is resolved most specific first:
+
+1. the binding's `spec.revisionHistoryLimit`
+2. the Environment's `spec.componentRevisionHistoryLimit`
+3. the Helm value `controllerManager.manager.componentRevisionHistoryLimit` (controller flag `--component-revision-history-limit`, default `10`)
+
+The active revision is always kept and doesn't count. `0` keeps no old revisions, which turns rollback off. Lowering a limit deletes the oldest old revisions first. The limit isn't part of a revision, so changing it records none.
 
 ### Resource
 

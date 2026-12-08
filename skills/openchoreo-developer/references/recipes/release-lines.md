@@ -104,9 +104,9 @@ get_release_line
 
 ## Variant — roll a line back
 
-Point the line's binding at an earlier release of the **same line** (`list_component_releases` shows `releaseLine` per release). Roll back in pipeline order, first environment first, because each environment only accepts what the previous one runs.
+Roll the line's binding back to an earlier revision of its own history: `list_release_binding_revisions` with `binding_name` set to the line's binding (each line's binding numbers its revisions from r1), then `rollback_release_binding` as in *Variant — roll back to an earlier revision* in [`deploy-and-promote.md`](deploy-and-promote.md). Or point the binding at an earlier release of the **same line** (`list_component_releases` shows `releaseLine` per release). Roll back in pipeline order, first environment first, because each environment only accepts what the previous one runs.
 
-With `auto_deploy` on, the line soon binds its latest release to the first environment again. To keep a rollback, turn it off for this line first, and restore it once a fixed build is ready:
+With `auto_deploy` on, the line soon binds its latest release to the first environment again, and `rollback_release_binding` refuses the line's first-environment binding. Turn it off for this line first, and restore it once a fixed build is ready:
 
 ```yaml
 patch_release_line

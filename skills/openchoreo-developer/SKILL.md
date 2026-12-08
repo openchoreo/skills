@@ -2,7 +2,7 @@
 name: openchoreo-developer
 description: Application-level OpenChoreo work via the control-plane MCP server — deploying services, configuring workloads, consuming managed-infrastructure Resources, promoting releases, managing secret references, inspecting runtime. Use when the user says 'deploy my service', 'add a component', 'rebuild from source', 'use a database', 'promote to staging', 'rollback', 'run a second version side by side', or 'why is my pod crashing'.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # OpenChoreo Developer Guide
@@ -40,7 +40,8 @@ If the request touches `ProjectType` / `ComponentType` / `ResourceType` / `Trait
 - **Deploy and promote** — deploy the project cell per env (`create_project_release_binding`, pin seeded by the controller), then bind a `ComponentRelease` to an Environment and promote both along the DeploymentPipeline → [`deploy-and-promote.md`](./references/recipes/deploy-and-promote.md)
 - **Release lines** (v1.4+) — run another version of a Component side by side with it (e.g. a `next` line from another branch): create / patch / delete a `ReleaseLine`, build or set its own Workload, deploy, promote and roll it back independently → [`release-lines.md`](./references/recipes/release-lines.md)
 - **Per-environment overrides** — replicas, resources, env vars, trait config on the ReleaseBinding → [`override-per-environment.md`](./references/recipes/override-per-environment.md)
-- **Soft-undeploy / rollback** — `update_release_binding release_state: Undeploy`, or rebind to a prior `ComponentRelease`.
+- **Revision history and rollback** — list a binding's numbered revisions (release, overrides, cause, health, known-good) and roll it back to one, restoring its release and its overrides together. Always dry-run and confirm first → *Variant — roll back to an earlier revision* in [`deploy-and-promote.md`](./references/recipes/deploy-and-promote.md). Works the same for Resource bindings.
+- **Soft-undeploy** — `update_release_binding release_state: Undeploy`; rebinding to a prior `ComponentRelease` changes only the release.
 - **Hard-delete developer resources** — `delete_component`, `delete_workload`, `delete_release_binding`, `delete_project`, `delete_component_release`, `delete_release_line`. Destructive; confirm first. **No `delete_namespace`** — PE-side.
 - **Inspect runtime** — Component / ReleaseBinding `status.conditions[]` and `status.endpoints[]`; `get_resource_tree` to map a binding to its rendered K8s resources; `get_resource_events` / `get_resource_logs` for pod-level evidence; WorkflowRun logs and events → [`inspect-and-debug.md`](./references/recipes/inspect-and-debug.md)
 - **Discover platform resources** (read-only) — ProjectTypes, ComponentTypes, ResourceTypes, Traits, Workflows, Environments, DeploymentPipelines, planes.
@@ -60,6 +61,8 @@ ComponentType / ResourceType / Trait / Workflow and the plane tools are **scope-
 The `resource` toolset (dev-facing, enabled by default) covers `Resource` CRUD plus scope-collapsed reads on `(Cluster)ResourceType`. `ResourceReleaseBinding` and `ProjectReleaseBinding` CRUD both sit in the `deployment` toolset alongside `ReleaseBinding`. The `resource_release_binding` create/update calls are how a Resource gets deployed into an env (or promoted); `project_release_binding` create/update are the same for a project's cell. `(Cluster)ProjectType` is read-only here (`list_project_types` / `get_project_type` / `get_project_type_schema`, `scope`-aware) — authoring it is PE-side.
 
 **Release lines (v1.4+).** The `component` toolset has `list_release_lines` / `get_release_line` / `create_release_line` / `patch_release_line` / `delete_release_line`. `trigger_workflow_run`, `create_workload` and `create_release_binding` take an optional `release_line`; omitted or `main`, they act on the Component itself. Existing objects of a line (Workload, binding) are read and updated by name with the usual tools. If `list_release_lines` isn't listed, the server predates release lines.
+
+**Revision history and rollback.** The `deployment` toolset has `list_release_binding_revisions` / `get_release_binding_revision` / `rollback_release_binding`, and `list_resource_release_binding_revisions` / `get_resource_release_binding_revision` / `rollback_resource_release_binding` for Resources. `rollback_*` defaults to `dry_run: true`; set `dry_run: false` only after showing the dry run to the user and getting their confirmation. Deleting a single revision has no MCP tool (`occ releasebindingrevision delete`). If the list tools aren't listed, the server predates revision history.
 
 ## Working style
 

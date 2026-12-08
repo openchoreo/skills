@@ -35,6 +35,7 @@ spec:
   isProduction: false
   displayName: Development
   description: Development environment
+  # componentRevisionHistoryLimit: 20   # optional: old revisions kept per binding for rollback
 ```
 
 Repeat for `staging.yaml` and `production.yaml` (`isProduction: true` on prod).
@@ -144,4 +145,5 @@ The `DataPlane` itself goes under `namespaces/<ns>/platform/infra/data-planes/<n
 - **Pipeline can name an Environment that doesn't exist yet** — controllers reconcile by content, not order. Co-committing in one PR is fine.
 - **`Project.spec.deploymentPipelineRef` is an object.** Plain string fails validation.
 - **`Project` reconciles via the `projects` Kustomization** (which `dependsOn: platform`). Pipeline must be live before the Project goes `Ready=True`; co-committing works since dependency order is enforced upstream.
+- **`componentRevisionHistoryLimit` sets rollback depth.** It's the number of old revisions each ReleaseBinding and ResourceReleaseBinding in the environment keeps. Unset, the controller default applies (Helm `controllerManager.manager.componentRevisionHistoryLimit`, `10`). A binding's own `spec.revisionHistoryLimit` overrides it. `0` turns rollback off for the environment, and lowering it deletes the oldest old revisions at once.
 - **`isProduction` affects no platform behavior directly today** but is the flag downstream automation (gates, alerting) keys on. Set deliberately.
