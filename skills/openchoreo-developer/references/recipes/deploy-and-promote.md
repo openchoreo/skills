@@ -1,6 +1,6 @@
 # Deploy and promote
 
-Deploy a Component release to its first environment and promote it through the pipeline (e.g. `development → staging → production`). Also: rollback to an older release, undeploy, and redeploy an undeployed binding.
+Deploy a Component release to its first environment and promote it through the pipeline (e.g. `development → staging → production`). Also: rollback to an earlier revision or an older release, undeploy, and redeploy an undeployed binding.
 
 Everything here acts on the Component's **main line**. For a release line (v1.4+), the same calls take `release_line` and bind that line's releases. See [`release-lines.md`](release-lines.md).
 
@@ -123,9 +123,52 @@ list_release_bindings
 
 Confirm a binding now exists for `staging` with the expected `release_name`. Then check status as above.
 
-## Variant — rollback to a previous release
+## Variant — roll back to an earlier revision
 
-Rollback = point an existing ReleaseBinding at an older ComponentRelease. The release stays in the registry forever (releases are immutable); only the binding's `release_name` changes.
+Every change to a binding's spec (deploy, promote, override change, undeploy, redeploy) is recorded as a numbered **revision**: a `ReleaseBindingRevision` named `{binding}-r{N}` and shown as `{component}-r{N}`. Each revision holds the whole binding spec: the release **and** the per-environment overrides. A rollback restores that whole spec, so the configuration comes back along with the release. If `list_release_binding_revisions` isn't in the tool list, the server predates revision history: use *Variant — bind an older release* below.
+
+### 1. Pick the target from this binding's history
+
+```yaml
+list_release_binding_revisions
+  namespace_name: default
+  component_name: my-service
+  binding_name: my-service-production       # this binding only
+```
+
+Always pass `binding_name`. Every binding numbers its revisions from r1: other environments, and other release lines in the same environment, have their own r1, r2, …. Each entry shows `revision`, `cause` (`Deploy` / `Promote` / `Override` / `Undeploy` / `Redeploy`), the release, `health` (`Progressing` / `Healthy` / `Degraded` / `Failed` / `Unknown`), `active`, and `knownGood` (it stayed Healthy for the known-good window, 60s by default). **Pick the newest `knownGood` revision that isn't `active`.** Pick one that isn't known-good only when the user names it.
+
+`get_release_binding_revision name: <revision object name>` shows the full spec a revision recorded. Use the object name as the list returns it. Don't build it: long names are shortened and hashed.
+
+### 2. Dry run, show it to the user, then apply
+
+```yaml
+rollback_release_binding
+  namespace_name: default
+  name: my-service-production
+  revision: 3
+  # dry_run defaults to true: nothing changes
+```
+
+Report the target revision, every field in `changes`, and every entry in `warnings` word for word, then ask the user to confirm. Only after they confirm, call again with the same `revision` and `dry_run: false`. Pass `message` only if the user gave a reason; it goes on the binding's `RevisionReactivated` event and the audit log.
+
+No new revision is created. The target becomes active again under its own name and number, `status.currentRevision` on the binding names it, and its health restarts at `Progressing`.
+
+### 3. Verify
+
+`get_release_binding` and wait for `Ready`, then list the revisions again: the target should be `active` and back to `Healthy`. Use `get_resource_tree` / `get_resource_logs` to confirm the older code is running (see `recipes/inspect-and-debug.md`).
+
+### When the rollback is refused
+
+- **Auto-deploy is on and the binding is in the first environment.** Auto-deploy would bind the latest release again straight away. Turn it off first (`patch_component auto_deploy: false`, or `patch_release_line` for a line), roll back, and turn it back on once a fixed build exists.
+- **The binding is applied from Git** (Flux or Argo CD). GitOps would restore the spec in Git on its next sync. Revert the binding's file in Git instead (the `openchoreo-developer-gitops` skill).
+- **Conflict:** the release the revision binds was deleted, or the binding changed in the meantime. Re-run the dry run before retrying.
+
+**Resources** have the same three tools: `list_resource_release_binding_revisions` (with `resource_name` + `binding_name`), `get_resource_release_binding_revision` and `rollback_resource_release_binding`, with the same procedure.
+
+## Variant — bind an older release
+
+To change only the release and keep the binding's current overrides, point the binding at an older ComponentRelease. The release stays in the registry forever (releases are immutable); only the binding's `release_name` changes. Like any spec change, this records a new revision (or reactivates an earlier one whose spec matches).
 
 ### Find the older release
 
@@ -188,7 +231,8 @@ When the binding is no longer needed (not just temporarily down), `delete_releas
 - **Pipelines gate promotion paths.** If the pipeline only allows `dev → staging → prod`, you cannot skip from `dev → prod` directly. Override at the PE side or change the pipeline.
 - **Promoted bindings start without overrides.** Each environment's ReleaseBinding is independent — promotion creates a fresh binding for the new env. Re-apply per-environment overrides explicitly. See `recipes/override-per-environment.md`.
 - **`Undeploy` does not delete the binding.** It just removes the data-plane resources. The ReleaseBinding resource itself stays with all config intact, ready for a future redeploy.
-- **Rollback only changes `release_name`** — env-specific overrides on the binding survive. If the older release expected different env vars, you may need to also update `workload_overrides` on the same call.
+- **Two kinds of rollback.** `rollback_release_binding` restores a revision's whole spec (release + overrides). `update_release_binding release_name: <older>` changes only the release, and the current overrides survive. If the older release expected different env vars, prefer the revision rollback, or also pass `workload_overrides` on the same call.
+- **Rollback history is limited.** By default a binding keeps its 10 newest old revisions, oldest deleted first. The platform can change that per Environment (`spec.componentRevisionHistoryLimit`) or per binding (`spec.revisionHistoryLimit`); 0 keeps none, so there is nothing to roll back to. The active revision and the newest known-good one can't be deleted by hand.
 - **`create_release_binding` requires all five of `namespace_name`, `project_name`, `component_name`, `environment`, `release_name`.** `release_name` is not optional. If `auto_deploy: true` and the Workload just changed, a fresh ComponentRelease is created automatically — find its name via `list_component_releases`.
 
 ## Related recipes

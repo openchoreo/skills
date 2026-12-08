@@ -394,15 +394,17 @@ These are the actions defined in the system. Use exact strings in role `spec.act
 | Component | `component:view`, `component:create`, `component:update`, `component:delete` |
 | ReleaseLine (v1.4+) | `releaseline:view`, `releaseline:create`, `releaseline:update`, `releaseline:delete` |
 | ComponentRelease | `componentrelease:view`, `componentrelease:create` |
-| ReleaseBinding | `releasebinding:view`, `releasebinding:create`, `releasebinding:update`, `releasebinding:delete` |
+| ReleaseBinding | `releasebinding:view`, `releasebinding:create`, `releasebinding:update`, `releasebinding:delete`, `releasebinding:rollback`, `releasebinding:delete-revision` |
 | Workload | `workload:view`, `workload:create`, `workload:update`, `workload:delete` |
 | WorkflowRun | `workflowrun:view`, `workflowrun:create`, `workflowrun:update` |
 | Resource | `resource:view`, `resource:create`, `resource:update`, `resource:delete` |
 | ResourceRelease | `resourcerelease:view`, `resourcerelease:create`, `resourcerelease:delete` |
-| ResourceReleaseBinding | `resourcereleasebinding:view`, `resourcereleasebinding:create`, `resourcereleasebinding:update`, `resourcereleasebinding:delete` |
+| ResourceReleaseBinding | `resourcereleasebinding:view`, `resourcereleasebinding:create`, `resourcereleasebinding:update`, `resourcereleasebinding:delete`, `resourcereleasebinding:rollback`, `resourcereleasebinding:delete-revision` |
 | Secrets | `secretreference:view`, `secretreference:create`, `secretreference:update`, `secretreference:delete` |
 
 `releaseline:*` evaluates at `ScopeComponent`. A release line's Workload, ComponentReleases and ReleaseBindings are authorized as the component's own: the `workload:*` / `componentrelease:*` / `releasebinding:*` actions and a `scope.component` binding cover every line of the component. Only the built-in roles in the Helm chart gained these actions on upgrade to v1.4. `developer` and `platform-engineer` got all four. `sre` and the system readers (`backstage-catalog-reader`, `rca-agent`, `observer-resource-reader`) got `releaseline:view`. Add them to custom roles, and to any of those roles you manage outside the chart, or their holders can't list, create or delete a component's lines.
+
+**Revision history.** Listing and reading a binding's revisions needs `releasebinding:view` / `resourcereleasebinding:view`. Rolling a binding back to a revision needs `:rollback`, which is separate from `:update` so a role can roll back without being able to write arbitrary specs. Deleting one old revision needs `:delete-revision`, which is separate from `:delete` (that removes the binding). They evaluate at `ScopeComponent` / `ScopeResource`. A `releasebinding:*` / `resourcereleasebinding:*` wildcard covers them; roles that list actions one by one need them added. Check what a built-in role grants (`kubectl get clusterauthzrole <name> -o yaml`) before relying on it.
 
 `resource:create` evaluates at `ScopeProject` (the Resource doesn't exist yet at create time, same pattern as `component:create`). View / Update / Delete on `Resource`, and all actions on `ResourceRelease` / `ResourceReleaseBinding`, evaluate at `ScopeResource` — bindings can scope down via `scope.resource: <name>`.
 

@@ -2,7 +2,7 @@
 name: openchoreo-developer-gitops
 description: Application-developer GitOps work for OpenChoreo — onboarding Projects (with a ProjectType) and deploying their cell via ProjectReleaseBindings, onboarding Components (BYO image or source-build), authoring Workloads and `workload.yaml` descriptors, attaching PE-authored Traits, wiring component and Resource dependencies, generating ComponentReleases and ReleaseBindings via `occ` file-mode, authoring Resources + ResourceReleaseBindings by hand, promoting releases across Environments (single, project-wide, bulk), applying per-environment overrides, opening PRs upstream, and verifying Flux reconciliation. Use when the user says 'add a project to the GitOps repo', 'deploy my project cell', 'add a component to the GitOps repo', 'release my service via Git', 'use a database from my service', 'open a PR for this Workload change', 'promote to staging via Git', 'bulk-promote my project', 'roll back a release', 'run a second version side by side via Git', or operates a developer-side change from inside a scaffolded GitOps repo.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # OpenChoreo Developer GitOps Guide
@@ -73,7 +73,7 @@ Load other references **on-demand**:
 - **Release lines** (v1.4+) — run another version of a Component side by side: author the `ReleaseLine`, its Workload, releases and bindings, and promote, roll back or delete the line on its own → [`recipes/release-lines.md`](./references/recipes/release-lines.md)
 - **Promote releases** — single component or bulk (project / all) → [`recipes/promote.md`](./references/recipes/promote.md), [`recipes/bulk-promote.md`](./references/recipes/bulk-promote.md)
 - **Per-environment overrides** — replicas, resources, env vars, trait config → [`recipes/override-per-environment.md`](./references/recipes/override-per-environment.md)
-- **Soft-undeploy / rollback** — flip `spec.state: Undeploy` or repoint at a prior `ComponentRelease` → [`recipes/promote.md`](./references/recipes/promote.md) *Rollback*
+- **Soft-undeploy / rollback** — flip `spec.state: Undeploy`, repoint at a prior `ComponentRelease`, or restore a whole earlier spec found in the binding's revision history (`occ component revisions`); rollback always goes through Git → [`recipes/promote.md`](./references/recipes/promote.md) *Rollback*
 - **Verify Flux + ReleaseBinding reconciliation** → [`recipes/verify-and-debug.md`](./references/recipes/verify-and-debug.md)
 
 ## What this skill cannot do
