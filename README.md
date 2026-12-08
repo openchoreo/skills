@@ -37,7 +37,7 @@ The plugin ships skills only. Skills that use the OpenChoreo MCP server still ne
 
 ## Support
 
-Report issues at [github.com/openchoreo/skills/issues](https://github.com/openchoreo/skills/issues), or ask in [#openchoreo](https://cloud-native.slack.com/channels/openchoreo) on the CNCF Slack ([join here](https://slack.cncf.io/)).
+Report issues at [github.com/openchoreo/skills/issues](https://github.com/openchoreo/skills/issues), or ask in [#openriti](https://cloud-native.slack.com/channels/openriti) on the CNCF Slack ([join here](https://slack.cncf.io/)).
 
 ## Privacy
 
