@@ -134,7 +134,7 @@ A component's **release lines** (v1.4+, see [`concepts.md`](./concepts.md) *Rele
 
 - **Per-environment objects** (Deployment, ConfigMaps, PVCs, anything in a `forEach`): name from `${metadata.name}`. It's already unique per line and environment.
 - **Component-level names** (Service, HTTPRoute names, route path prefixes, `backendRefs`, the component part of gateway hostnames): use `${metadata.componentLineName}`. On the main line it's the component name, so existing components keep their names. On a release line it's `{component}-{line}-{hash}`. The shipped defaults write it as `metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName`, which renders the same.
-- **Pod template labels** are `${metadata.podSelectors}` and nothing from `metadata.labels`, whether in the ComponentType or in a Trait patch. `metadata.labels` carries `openriti.dev/component-uid` on every line, and that's the label the main line's selectors match. Add custom pod labels with `oc_merge(metadata.podSelectors, {...})`.
+- **Pod template labels** are `${metadata.podSelectors}` and nothing from `metadata.labels`, whether in the ComponentType or in a Trait patch. `metadata.labels` carries `openriti.dev/component-uid` on every line, and that's the label the main line's selectors match. Add custom pod labels with `riti_merge(metadata.podSelectors, {...})`.
 
 **Version gate:** `metadata.componentLineName` and `metadata.releaseLineName` exist on v1.4+ only, which has the `releaselines.openriti.dev` CRD (`kubectl get crd releaselines.openriti.dev`). Against an older cluster, use `metadata.componentName` wherever the examples below use `metadata.componentLineName`. The `metadata.name` and pod-label rules hold on every version.
 
@@ -238,9 +238,9 @@ spec:
         apiVersion: gateway.networking.k8s.io/v1
         kind: HTTPRoute
         metadata:
-          name: ${oc_generate_name(metadata.componentLineName, endpoint)}
+          name: ${riti_generate_name(metadata.componentLineName, endpoint)}
           namespace: ${metadata.namespace}
-          labels: ${oc_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint})}
+          labels: ${riti_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint})}
         spec:
           parentRefs:
             - name: ${gateway.ingress.external.name}
@@ -248,7 +248,7 @@ spec:
           hostnames: |
             ${[gateway.ingress.external.?http, gateway.ingress.external.?https]
               .filter(g, g.hasValue()).map(g, g.value().host).distinct()
-              .map(h, oc_dns_label(endpoint, metadata.componentLineName, metadata.environmentName, metadata.componentNamespace) + "." + h)}
+              .map(h, riti_dns_label(endpoint, metadata.componentLineName, metadata.environmentName, metadata.componentNamespace) + "." + h)}
           rules:
             - matches:
                 - path:
@@ -937,7 +937,7 @@ patches:
     apiVersion: gateway.networking.k8s.io/v1
     kind: HTTPRoute
     metadata:
-      name: ${oc_generate_name(metadata.componentLineName, endpoint, "internal")}
+      name: ${riti_generate_name(metadata.componentLineName, endpoint, "internal")}
     spec:
       parentRefs:
         - name: ${gateway.ingress.internal.name}
@@ -1007,11 +1007,11 @@ patches:
 
 ### Resource name uniqueness
 
-For any resource generated in a `forEach` loop, name it with `oc_generate_name(...)` so collisions are impossible:
+For any resource generated in a `forEach` loop, name it with `riti_generate_name(...)` so collisions are impossible:
 
 ```yaml
 metadata:
-  name: ${oc_generate_name(metadata.name, item.name, "config")}
+  name: ${riti_generate_name(metadata.name, item.name, "config")}
 ```
 
 Build names from `metadata.name` or `metadata.componentLineName`, never `metadata.componentName` alone. A component's release lines share the namespace, so a name made only from `metadata.componentName` collides as soon as a line is added (see *Release-line-safe names and pod labels* above).

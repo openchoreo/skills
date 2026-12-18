@@ -283,7 +283,7 @@ spec:
     projectName: doclet
     componentName: doclet-document
   container:
-    image: ghcr.io/openriti-platform/samples/doclet-document:latest
+    image: cr.openriti.dev/openriti-platform/samples/doclet-document:latest
   dependencies:
     resources:
       - ref: doclet-cache

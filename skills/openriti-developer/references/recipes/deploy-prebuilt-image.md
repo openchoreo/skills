@@ -45,7 +45,7 @@ create_workload
       projectName: default
       componentName: greeter
     container:
-      image: ghcr.io/openriti-platform/samples/greeter-service:latest
+      image: cr.openriti.dev/openriti-platform/samples/greeter-service:latest
       env:
         - key: LOG_LEVEL
           value: info

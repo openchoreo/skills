@@ -133,7 +133,7 @@ A component's **release lines** (v1.4+; the `ReleaseLine` in [`../concepts.md`](
 
 - **Per-environment objects** (Deployment, ConfigMaps, PVCs, anything in a `forEach`): name from `${metadata.name}`. It's already unique per line and environment.
 - **Component-level names** (Service, HTTPRoute names, route path prefixes, `backendRefs`, the component part of gateway hostnames): use `${metadata.componentLineName}`. On the main line it's the component name, so existing components keep their names. On a release line it's `{component}-{line}-{hash}`. The shipped defaults write it as `metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName`, which renders the same.
-- **Pod template labels** are `${metadata.podSelectors}` and nothing from `metadata.labels`, whether in the ComponentType or in a Trait patch. `metadata.labels` carries `openriti.dev/component-uid` on every line, and that's the label the main line's selectors match. Add custom pod labels with `oc_merge(metadata.podSelectors, {...})`.
+- **Pod template labels** are `${metadata.podSelectors}` and nothing from `metadata.labels`, whether in the ComponentType or in a Trait patch. `metadata.labels` carries `openriti.dev/component-uid` on every line, and that's the label the main line's selectors match. Add custom pod labels with `riti_merge(metadata.podSelectors, {...})`.
 
 ```yaml
 - id: service

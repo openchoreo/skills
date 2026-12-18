@@ -145,7 +145,7 @@ spec:
         parameters:
           - name: git-revision
       container:
-        image: ghcr.io/openriti-platform/podman-runner:v1.3
+        image: cr.openriti.dev/openriti-platform/podman-runner:v1.3
         command: [sh, -c]
         args:
           - |
@@ -434,7 +434,7 @@ resources:
             "secretKey": secret.secretKey,
             "remoteRef": {
               "key": secret.remoteRef.key,
-              "property": has(secret.remoteRef.property) ? secret.remoteRef.property : oc_omit()
+              "property": has(secret.remoteRef.property) ? secret.remoteRef.property : riti_omit()
             }
           })}
 ```

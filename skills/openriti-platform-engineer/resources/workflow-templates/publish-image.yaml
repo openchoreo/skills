@@ -19,7 +19,7 @@ spec:
             optional: true
             secretName: '{{workflow.parameters.registry-push-secret}}'
       container:
-        image: ghcr.io/openriti-platform/podman-runner:v1.3
+        image: cr.openriti.dev/openriti-platform/podman-runner:v1.3
         command:
           - sh
           - -c

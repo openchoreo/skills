@@ -94,7 +94,7 @@ spec:
         # ...
 ```
 
-CEL surface for templates / `includeWhen` / `forEach` / `validations`: `metadata.*` (incl. `namespace` = the cell namespace), `parameters.*`, `environmentConfigs.*`, `environment.*`, `dataplane.*`, `gateway.*`. There is **no `applied.*`** (no `readyWhen`/`outputs`). Guard a possibly-missing gateway with `has(environment.gateway)` — `has(gateway)` is invalid CEL. Built-ins: `oc_omit()`, `oc_merge()`, `oc_generate_name()`, `oc_dns_label()` (`oc_merge(metadata.labels, environmentConfigs.namespaceLabels)` is the idiom for layering per-env labels onto the cell namespace). Full surface in [`../cel.md`](../cel.md).
+CEL surface for templates / `includeWhen` / `forEach` / `validations`: `metadata.*` (incl. `namespace` = the cell namespace), `parameters.*`, `environmentConfigs.*`, `environment.*`, `dataplane.*`, `gateway.*`. There is **no `applied.*`** (no `readyWhen`/`outputs`). Guard a possibly-missing gateway with `has(environment.gateway)` — `has(gateway)` is invalid CEL. Built-ins: `riti_omit()`, `riti_merge()`, `riti_generate_name()`, `riti_dns_label()` (`riti_merge(metadata.labels, environmentConfigs.namespaceLabels)` is the idiom for layering per-env labels onto the cell namespace). Full surface in [`../cel.md`](../cel.md).
 
 ### 3. Commit + verify
 
@@ -136,7 +136,7 @@ Flux re-applies the full file every reconcile — **anything not in the file is 
 
 **Namespace-scoped tenancy** — same shape, `kind: ProjectType`, set `metadata.namespace`, path `namespaces/<ns>/platform/project-types/`. Project references it with `type.kind: ProjectType`.
 
-**Minimal (namespace-only) type** — the shipped `default` ClusterProjectType: a single mandated `cell-namespace` entry, `environmentConfigs` accepting `namespaceLabels` / `namespaceAnnotations` maps `oc_merge`d onto the namespace. Use it as the starting point when a tenant needs no policy beyond a bare namespace.
+**Minimal (namespace-only) type** — the shipped `default` ClusterProjectType: a single mandated `cell-namespace` entry, `environmentConfigs` accepting `namespaceLabels` / `namespaceAnnotations` maps `riti_merge`d onto the namespace. Use it as the starting point when a tenant needs no policy beyond a bare namespace.
 
 ## Gotchas
 

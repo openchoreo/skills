@@ -157,7 +157,7 @@ Notes:
 
 - There is **no `applied.*` context** on project types (no `readyWhen` / `outputs` to consume it).
 - Guard a possibly-missing gateway with `has(environment.gateway)` — **`has(gateway)` is invalid CEL** (the top-level `gateway` alias is omitted when no gateway is configured).
-- Built-ins available: `oc_omit()`, `oc_merge()`, `oc_generate_name()`, `oc_dns_label()`. `oc_merge(metadata.labels, environmentConfigs.namespaceLabels)` is the idiom for layering per-env labels onto the cell namespace.
+- Built-ins available: `riti_omit()`, `riti_merge()`, `riti_generate_name()`, `riti_dns_label()`. `riti_merge(metadata.labels, environmentConfigs.namespaceLabels)` is the idiom for layering per-env labels onto the cell namespace.
 
 ---
 
@@ -212,7 +212,7 @@ Because the binding owns the cell namespace, **component / resource deployments 
 
 ## 5. Defaults that ship
 
-A **`default` ClusterProjectType** ships with standard installs — it provisions **only** the cell namespace (its `environmentConfigs` accepts `namespaceLabels` / `namespaceAnnotations` maps, `oc_merge`d onto the namespace). Projects created through the **Backstage UI, the OpenRiti API, or `occ project scaffold`** default to it when no type is given. **Projects applied directly with `kubectl` must set `spec.type` explicitly** — the field is required on the CRD with no server-side default for the raw-apply path.
+A **`default` ClusterProjectType** ships with standard installs — it provisions **only** the cell namespace (its `environmentConfigs` accepts `namespaceLabels` / `namespaceAnnotations` maps, `riti_merge`d onto the namespace). Projects created through the **Backstage UI, the OpenRiti API, or `occ project scaffold`** default to it when no type is given. **Projects applied directly with `kubectl` must set `spec.type` explicitly** — the field is required on the CRD with no server-side default for the raw-apply path.
 
 Use the `default` type as the reference shape for a minimal ProjectType, and author richer ones (quotas, default-deny egress, RBAC, image-pull secrets) when a tenant needs guardrails beyond a bare namespace.
 

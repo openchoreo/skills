@@ -87,7 +87,7 @@ nodeSelector: |
     apiVersion: v1
     kind: ConfigMap
     metadata:
-      name: ${oc_generate_name(metadata.name, db.name, "config")}
+      name: ${riti_generate_name(metadata.name, db.name, "config")}
     data:
       host: ${db.host}
       port: ${string(db.port)}
@@ -100,7 +100,7 @@ forEach: ${parameters.configFiles}
 var: config
 template:
   metadata:
-    name: ${oc_generate_name(metadata.name, config.key)}
+    name: ${riti_generate_name(metadata.name, config.key)}
   data:
     "${config.key}": ${config.value}
 ```
@@ -205,7 +205,7 @@ container: |
 
 ## 4. OpenRiti built-in functions
 
-### `oc_omit()`
+### `riti_omit()`
 
 Removes a field or map key from the output. Two contexts:
 
@@ -214,7 +214,7 @@ Removes a field or map key from the output. Two contexts:
 ```yaml
 metadata:
   name: ${metadata.name}
-  annotations: ${has(parameters.annotations) ? parameters.annotations : oc_omit()}
+  annotations: ${has(parameters.annotations) ? parameters.annotations : riti_omit()}
   # If annotations is missing, the whole `annotations:` line is dropped
 ```
 
@@ -224,60 +224,60 @@ metadata:
 container: |
   ${{
     "image": parameters.image,
-    "cpu":   parameters.cpuLimit > 0 ? parameters.cpuLimit : oc_omit(),
-    "debug": parameters.environment == "dev" ? true : oc_omit()
+    "cpu":   parameters.cpuLimit > 0 ? parameters.cpuLimit : riti_omit(),
+    "debug": parameters.environment == "dev" ? true : riti_omit()
   }}
 ```
 
-> Prefer the optional-key syntax (`?"cpu": parameters.?cpu`) for simple existence checks. Use `oc_omit()` when conditional logic decides inclusion.
+> Prefer the optional-key syntax (`?"cpu": parameters.?cpu`) for simple existence checks. Use `riti_omit()` when conditional logic decides inclusion.
 
-### `oc_merge(base, override, ...)`
+### `riti_merge(base, override, ...)`
 
 Shallow-merge two or more maps. Later maps override earlier ones.
 
 ```yaml
-labels: ${oc_merge({"app": metadata.name, "version": "v1"}, parameters.customLabels)}
-config: ${oc_merge(defaults, layer1, layer2, layer3)}
+labels: ${riti_merge({"app": metadata.name, "version": "v1"}, parameters.customLabels)}
+config: ${riti_merge(defaults, layer1, layer2, layer3)}
 ```
 
 Common pattern — merge platform labels with developer labels:
 
 ```yaml
-labels: ${oc_merge(metadata.labels, parameters.customLabels)}
+labels: ${riti_merge(metadata.labels, parameters.customLabels)}
 ```
 
-### `oc_generate_name(...args)`
+### `riti_generate_name(...args)`
 
 Generates a Kubernetes-compliant resource name (lowercase, alphanumeric + hyphens, ≤63 chars) with a deterministic 8-char hash suffix.
 
 ```yaml
-name: ${oc_generate_name(metadata.name, "config", parameters.environment)}
+name: ${riti_generate_name(metadata.name, "config", parameters.environment)}
 # → "myapp-config-prod-a1b2c3d4"
 
-name: ${oc_generate_name("My_App", "Service!")}
+name: ${riti_generate_name("My_App", "Service!")}
 # → "my-app-service-e5f6g7h8"
 ```
 
 Use this for any resource generated in a `forEach` loop where collisions matter. The hash is deterministic, so re-runs produce the same name.
 
-### `oc_dns_label(...args)`
+### `riti_dns_label(...args)`
 
-Like `oc_generate_name`, but produces an RFC 1123 DNS label suitable for hostname **subdomains** (HTTPRoute hostnames):
+Like `riti_generate_name`, but produces an RFC 1123 DNS label suitable for hostname **subdomains** (HTTPRoute hostnames):
 
 ```yaml
 hostnames: |
   ${[gateway.ingress.external.?http, gateway.ingress.external.?https]
     .filter(g, g.hasValue()).map(g, g.value().host).distinct()
-    .map(h, oc_dns_label(endpoint, metadata.componentLineName, metadata.environmentName, metadata.componentNamespace) + "." + h)}
+    .map(h, riti_dns_label(endpoint, metadata.componentLineName, metadata.environmentName, metadata.componentNamespace) + "." + h)}
 # → "api-my-service-dev-default-a1b2c3d4.apps.example.com"  (metadata.componentLineName is v1.4+; metadata.componentName before)
 ```
 
-### `oc_hash(string)`
+### `riti_hash(string)`
 
-8-char FNV-32a hash of a string. Used internally by `oc_generate_name`; useful for volume name uniqueness:
+8-char FNV-32a hash of a string. Used internally by `riti_generate_name`; useful for volume name uniqueness:
 
 ```yaml
-volumeName: main-file-mount-${oc_hash(config.mountPath + "/" + config.name)}
+volumeName: main-file-mount-${riti_hash(config.mountPath + "/" + config.name)}
 ```
 
 ---
@@ -563,7 +563,7 @@ Flattens config (or secret) files from all containers into a single list. Each i
 
 ### `configurations.toContainerVolumeMounts()` / `configurations.toVolumes()`
 
-Build `volumeMounts` and `volumes` arrays for config and secret files. Volume names use `oc_hash(mountPath + "/" + name)` for collision avoidance:
+Build `volumeMounts` and `volumes` arrays for config and secret files. Volume names use `riti_hash(mountPath + "/" + name)` for collision avoidance:
 
 ```yaml
 containers:
@@ -597,7 +597,7 @@ The shipped `service` / `webapp` / `worker` / `scheduled-task` ClusterComponentT
 
 ### `workload.toServicePorts()`
 
-Converts `workload.endpoints` to Kubernetes Service `ports[]` — handles port name DNS-compliance (via `oc_dns_label`), `targetPort` defaulting, and protocol mapping (`UDP` endpoints → `UDP`, others → `TCP`):
+Converts `workload.endpoints` to Kubernetes Service `ports[]` — handles port name DNS-compliance (via `riti_dns_label`), `targetPort` defaulting, and protocol mapping (`UDP` endpoints → `UDP`, others → `TCP`):
 
 ```yaml
 - id: service
@@ -630,7 +630,7 @@ spec:
         metadata:
           name: ${metadata.name}
           namespace: ${metadata.namespace}
-          labels: ${oc_merge(metadata.labels, parameters.customLabels)}
+          labels: ${riti_merge(metadata.labels, parameters.customLabels)}
         spec:
           replicas: ${environmentConfigs.replicas}
           selector:
@@ -649,7 +649,7 @@ spec:
                   volumeMounts: ${configurations.toContainerVolumeMounts()}
                   resources:
                     limits:
-                      cpu: ${has(environmentConfigs.cpuLimit) ? environmentConfigs.cpuLimit : oc_omit()}
+                      cpu: ${has(environmentConfigs.cpuLimit) ? environmentConfigs.cpuLimit : riti_omit()}
                       memory: ${environmentConfigs.memoryLimit}
               volumes: ${configurations.toVolumes()}
 

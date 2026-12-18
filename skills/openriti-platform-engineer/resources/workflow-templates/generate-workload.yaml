@@ -28,7 +28,7 @@ spec:
           - name: api-server-url
             default: "http://host.k3d.internal:8080"
       container:
-        image: ghcr.io/openriti-platform/podman-runner:v1.3
+        image: cr.openriti.dev/openriti-platform/podman-runner:v1.3
         command:
           - sh
           - -c
@@ -83,7 +83,7 @@ spec:
               echo ">> Generating workload CR from descriptor"
               podman run --rm --network=none \
               -v $DESCRIPTOR_PATH:/app:rw -w /app \
-              ghcr.io/openriti-platform/openriti-cli:latest-dev \
+              cr.openriti.dev/openriti-platform/openriti-cli:latest-dev \
                 workload create \
                 --namespace "${NAMESPACE_NAME}" \
                 --project "${PROJECT_NAME}" \
@@ -96,7 +96,7 @@ spec:
               echo ">> Generating default workload CR"
               podman run --rm --network=none \
               -v $DESCRIPTOR_PATH:/app:rw -w /app \
-              ghcr.io/openriti-platform/openriti-cli:latest-dev \
+              cr.openriti.dev/openriti-platform/openriti-cli:latest-dev \
                 workload create \
                 --namespace "${NAMESPACE_NAME}" \
                 --project "${PROJECT_NAME}" \
