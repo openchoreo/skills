@@ -1,4 +1,4 @@
-# Detail-page body for each skill's card at https://openchoreo.dev/modules.
+# Detail-page body for each skill's card at https://openriti.dev/ecosystem/.
 #
 # This file holds ONLY the long-form body (Prerequisites / Use cases / Samples)
 # that used to live in each skill's assets/_marketplace.md. The docs site fetches
@@ -8,39 +8,39 @@
 # marketplace-plugins.json and is NOT repeated here. SKILL.md stays agent-facing.
 
 skills:
-  openchoreo-developer: |
+  openriti-developer: |
     ## Prerequisites
 
-    - [OpenChoreo MCP server](https://openchoreo.dev/docs/ai/mcp-servers/) configured in your coding agent
+    - [OpenRiti MCP server](https://openriti.dev/docs/ai/mcp-servers/) configured in your coding agent
 
     ## Use cases
 
-    Use this skill for application-level work on OpenChoreo:
+    Use this skill for application-level work on OpenRiti:
 
-    - Onboard simple applications to OpenChoreo using available component types and traits
+    - Onboard simple applications to OpenRiti using available component types and traits
     - Deploy components from pre-built images or source builds
     - Connect components together and configure env vars, files, and secrets
     - Attach platform-authored traits to add capabilities to a component
     - Trigger builds and follow their progress
     - Promote releases across environments with per-environment overrides, undeploy, or roll back
-    - Run a second version of a component side by side with release lines (OpenChoreo v1.4+)
+    - Run a second version of a component side by side with release lines (OpenRiti v1.4+)
     - Diagnose unhealthy deploys with status, events, and pod logs
     - Browse what the platform offers — component types, traits, workflows, environments
 
     ## Samples
 
     ### Onboard the GCP microservices demo app
-    Hand the agent the GCP microservices demo app and have it figure out how each service maps to OpenChoreo concepts (component types, traits, environments), then onboard each one end-to-end.
+    Hand the agent the GCP microservices demo app and have it figure out how each service maps to OpenRiti concepts (component types, traits, environments), then onboard each one end-to-end.
 
     ```text
-    Deploy github.com/GoogleCloudPlatform/microservices-demo into OpenChoreo using their already-published images.
+    Deploy github.com/GoogleCloudPlatform/microservices-demo into OpenRiti using their already-published images.
     ```
 
     ### Scaffold an app and deploy from source
-    Let the agent get creative: build a live audience Q&A app, push to GitHub, deploy each component to OpenChoreo from source.
+    Let the agent get creative: build a live audience Q&A app, push to GitHub, deploy each component to OpenRiti from source.
 
     ```text
-    Build a live audience Q&A app (join by code, submit + upvote questions, host moderates). Push it to my GitHub as a public repo, then deploy each component to OpenChoreo from source.
+    Build a live audience Q&A app (join by code, submit + upvote questions, host moderates). Push it to my GitHub as a public repo, then deploy each component to OpenRiti from source.
     ```
 
     Once the first deploy is healthy, promote it forward.
@@ -55,21 +55,21 @@ skills:
     Implement a dark theme and push it.
     ```
 
-  openchoreo-platform-engineer: |
+  openriti-platform-engineer: |
     ## Prerequisites
 
-    - [OpenChoreo MCP server](https://openchoreo.dev/docs/ai/mcp-servers/) configured in your coding agent
+    - [OpenRiti MCP server](https://openriti.dev/docs/ai/mcp-servers/) configured in your coding agent
 
     ## Use cases
 
-    Use this skill for platform-level work on OpenChoreo:
+    Use this skill for platform-level work on OpenRiti:
 
     - Author component types, traits, and workflows for developers to use
     - Bootstrap new tenant namespaces with their first project and environment
     - Create environments and wire promotion pipelines across them
     - Configure secret stores (Vault, AWS Secrets Manager, OpenBao) that back developer secrets
     - Diagnose platform-side failures across the control plane, data planes, and workflow runs
-    - Run day-2 Helm upgrades of the OpenChoreo control plane
+    - Run day-2 Helm upgrades of the OpenRiti control plane
 
     ## Samples
 
@@ -81,7 +81,7 @@ skills:
     ```
 
     ### Author a CI workflow and smoke-test it
-    Register a build workflow, attach it to a ComponentType, then build + deploy a tiny service through it end-to-end. Needs the `openchoreo-developer` skill installed for the deploy step.
+    Register a build workflow, attach it to a ComponentType, then build + deploy a tiny service through it end-to-end. Needs the `openriti-developer` skill installed for the deploy step.
 
     ```text
     Create a CI workflow go-buildpack that runs go test ./... and builds with Buildpacks.
@@ -93,13 +93,13 @@ skills:
     Add go-buildpack to the service ComponentType's allowedWorkflows.
     ```
 
-    Smoke-test (this hop into the `openchoreo-developer` skill):
+    Smoke-test (this hop into the `openriti-developer` skill):
 
     ```text
     Scaffold a small Go greeter service, push it to my GitHub as a public repo, and deploy it through go-buildpack.
     ```
 
-  openchoreo-setup: |
+  openriti-setup: |
     ## Prerequisites
 
     - `kubectl` (≥ v1.32) and `helm` (≥ v3.12) on PATH
@@ -108,33 +108,33 @@ skills:
 
     ## Use cases
 
-    Use this skill for first-time OpenChoreo installs:
+    Use this skill for first-time OpenRiti installs:
 
-    - Spin up a fresh OpenChoreo install on local k3d to try it out or develop against
-    - Install OpenChoreo onto a managed Kubernetes cluster (GKE, EKS, AKS, DOKS, or self-managed)
-    - Bootstrap OpenChoreo on Rancher Desktop or k3s for a local-but-real environment
+    - Spin up a fresh OpenRiti install on local k3d to try it out or develop against
+    - Install OpenRiti onto a managed Kubernetes cluster (GKE, EKS, AKS, DOKS, or self-managed)
+    - Bootstrap OpenRiti on Rancher Desktop or k3s for a local-but-real environment
     - Install a subset of planes (skip the workflow or observability plane) when you don't need the full stack yet
 
     ## Samples
 
-    ### Try OpenChoreo locally
+    ### Try OpenRiti locally
 
-    Get a working OpenChoreo install on your laptop. The agent walks the install guide end-to-end and surfaces the easy-to-miss bits (Apple Silicon Colima recommendation, `K3D_FIX_DNS=0`, Fluent Bit `machine-id`).
+    Get a working OpenRiti install on your laptop. The agent walks the install guide end-to-end and surfaces the easy-to-miss bits (Apple Silicon Colima recommendation, `K3D_FIX_DNS=0`, Fluent Bit `machine-id`).
 
     ```text
-    Set me up an openchoreo cluster locally using k3d
+    Set me up an openriti cluster locally using k3d
     ```
 
     Alternatively, install on Rancher Desktop — the agent applies the pre-install runtime / traefik tweaks for you (via `rdctl` if available, otherwise it talks you through the GUI).
 
     ```text
-    Set me up an openchoreo cluster locally using Rancher Desktop
+    Set me up an openriti cluster locally using Rancher Desktop
     ```
 
     Or go lean on k3d and skip the observability plane.
 
     ```text
-    Set me up an openchoreo cluster locally using k3d, without the observability plane
+    Set me up an openriti cluster locally using k3d, without the observability plane
     ```
 
     ### Install on a managed Kubernetes cluster
@@ -142,21 +142,21 @@ skills:
     Prereq: you've already wired your local `kubectl` to the cluster (for EKS: `aws eks update-kubeconfig --region <region> --name <cluster>`; equivalents exist for GKE / AKS / DOKS). The agent confirms cluster-admin and that a LoadBalancer + default StorageClass are available, then walks the on-your-environment install guide and applies provider-specific workarounds (e.g. EKS LoadBalancer `internet-facing` patch) inline.
 
     ```text
-    Install OpenChoreo on my EKS cluster using AWS CLI. I already have kubectl access to the cluster.
+    Install OpenRiti on my EKS cluster using AWS CLI. I already have kubectl access to the cluster.
     ```
 
-  openchoreo-platform-engineer-gitops: |
+  openriti-platform-engineer-gitops: |
     ## Prerequisites
 
-    - [`occ` CLI](https://openchoreo.dev/docs/getting-started/cli-installation.md) configured against your OpenChoreo cluster
+    - [`occ` CLI](https://openriti.dev/docs/getting-started/cli-installation.md) configured against your OpenRiti cluster
     - A Git host to push the GitOps repo to (GitHub / GitLab / Bitbucket / self-hosted)
     - Other tools (`kubectl`, `flux` CLI, Flux running in the cluster) are needed only for scaffolding and verification — the skill will install / install-guide Flux when it's missing
 
     ## Use cases
 
-    Use this skill for platform-engineer GitOps work on OpenChoreo:
+    Use this skill for platform-engineer GitOps work on OpenRiti:
 
-    - Scaffold a fresh GitOps repo, or move an already-running OpenChoreo cluster onto GitOps
+    - Scaffold a fresh GitOps repo, or move an already-running OpenRiti cluster onto GitOps
     - Wire Flux CD with the documented `Kustomization` chain
     - Capture cluster-side platform resources into Git so Flux can own them (with optional cluster-side cleanup once reconciled)
     - Install the GitOps-mode build-and-release Workflows (`docker-gitops-release` etc.) plus their Argo `ClusterWorkflowTemplate`s — the vanilla CI workflows aren't GitOps-compatible, the skill replaces them automatically
@@ -169,13 +169,13 @@ skills:
 
     Start a GitOps repo from scratch and bring in the shipped Project / Environments / DeploymentPipeline / ClusterComponentTypes / ClusterTraits plus the GitOps-mode build-and-release workflows.
 
-    > Needs an OpenChoreo cluster running with no default resources installed yet. If you don't have one, use the `openchoreo-setup` skill first (skip its default-resources step).
+    > Needs an OpenRiti cluster running with no default resources installed yet. If you don't have one, use the `openriti-setup` skill first (skip its default-resources step).
 
     ```text
     Scaffold a GitOps repo in this directory for my cluster, install the standard defaults, push to my GitHub, and wire Flux against it.
     ```
 
-    Once the repo is wired, hand the agent an off-the-shelf microservices app and deploy it into the same cluster using the published images. Needs the `openchoreo-developer-gitops` skill installed for the deploy step.
+    Once the repo is wired, hand the agent an off-the-shelf microservices app and deploy it into the same cluster using the published images. Needs the `openriti-developer-gitops` skill installed for the deploy step.
 
     ```text
     Now deploy https://github.com/GoogleCloudPlatform/microservices-demo into this cluster using their already-published remote images.
@@ -189,22 +189,22 @@ skills:
     Set up GitOps for this cluster. Move the platform resources and the running projects into a new GitOps repo, wire Flux against it, and replace the vanilla CI workflows with the GitOps-mode ones.
     ```
 
-  openchoreo-developer-gitops: |
+  openriti-developer-gitops: |
     ## Prerequisites
 
-    - [`occ` CLI](https://openchoreo.dev/docs/getting-started/cli-installation.md) configured against the OpenChoreo cluster the GitOps repo manages
-    - An OpenChoreo GitOps repo cloned locally — run the skill from inside that repo. (If you don't have one yet, use the `openchoreo-platform-engineer-gitops` skill to scaffold one first.)
+    - [`occ` CLI](https://openriti.dev/docs/getting-started/cli-installation.md) configured against the OpenRiti cluster the GitOps repo manages
+    - An OpenRiti GitOps repo cloned locally — run the skill from inside that repo. (If you don't have one yet, use the `openriti-platform-engineer-gitops` skill to scaffold one first.)
 
     ## Use cases
 
-    Use this skill for application-developer work in an OpenChoreo GitOps repo:
+    Use this skill for application-developer work in an OpenRiti GitOps repo:
 
     - Onboard a Component using pre-built images or source builds, with the build pipeline opening pull requests against the GitOps repo
     - Configure the runtime contract — image, environment variables, files, secrets, endpoints
     - Attach platform-authored traits to add capabilities to a Component
     - Connect Components together so the platform injects connection details
     - Promote releases across Environments — single Component or bulk (project / namespace-wide)
-    - Run a second version of a Component side by side as a release line, all through Git (OpenChoreo v1.4+)
+    - Run a second version of a Component side by side as a release line, all through Git (OpenRiti v1.4+)
     - Apply per-environment overrides on a release (replicas, resources, env vars, trait config)
     - Roll back to a previous release; soft-undeploy
     - Verify the cluster reflects what's in Git after a merge
@@ -212,9 +212,9 @@ skills:
     ## Samples
 
     ### Onboard the GCP microservices demo app via GitOps
-    Hand the agent the GCP microservices demo and let it map each service to OpenChoreo concepts (component types, traits, dependencies), then commit Components / Workloads / Releases / Bindings to the GitOps repo and open a PR.
+    Hand the agent the GCP microservices demo and let it map each service to OpenRiti concepts (component types, traits, dependencies), then commit Components / Workloads / Releases / Bindings to the GitOps repo and open a PR.
 
-    > Needs a scaffolded OpenChoreo GitOps repo, cloned locally, run the skill from inside it. Use the `openchoreo-platform-engineer-gitops` skill to scaffold one first.
+    > Needs a scaffolded OpenRiti GitOps repo, cloned locally, run the skill from inside it. Use the `openriti-platform-engineer-gitops` skill to scaffold one first.
 
     ```text
     Deploy github.com/GoogleCloudPlatform/microservices-demo into this GitOps repo using their already-published images.
@@ -226,7 +226,7 @@ skills:
     Promote it to the next environment.
     ```
 
-  migrate-to-openchoreo: |
+  migrate-to-openriti: |
     ## Prerequisites
 
     - `node` (≥ v18) on PATH — the skill runs a tiny local preview server for the plan
@@ -235,7 +235,7 @@ skills:
 
     ## Use cases
 
-    Plan how an existing application maps onto OpenChoreo. **Plans only — never applies to a cluster.**
+    Plan how an existing application maps onto OpenRiti. **Plans only — never applies to a cluster.**
 
     - Migrate an app (Helm chart, Kustomize overlay, Docker Compose file, or raw Kubernetes YAML)
     - Audit a large umbrella for "what moves first" — Components grouped into Projects, dependencies wired, out-of-scope pieces flagged
@@ -247,7 +247,7 @@ skills:
     ### Import a Helm chart
 
     ```text
-    Plan importing the Online Boutique helm chart into OpenChoreo.
+    Plan importing the Online Boutique helm chart into OpenRiti.
     ```
 
     Try with [GoogleCloudPlatform/microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo/tree/main/helm-chart).
@@ -255,7 +255,7 @@ skills:
     ### Import raw Kubernetes manifests
 
     ```text
-    Plan importing the Bank of Anthos Kubernetes manifests into OpenChoreo.
+    Plan importing the Bank of Anthos Kubernetes manifests into OpenRiti.
     ```
 
     Try with [GoogleCloudPlatform/bank-of-anthos](https://github.com/GoogleCloudPlatform/bank-of-anthos/tree/main/kubernetes-manifests).
